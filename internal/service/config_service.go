@@ -35,12 +35,14 @@ type ConfigService struct {
 	cfg  *config.Config
 }
 
+var fatalFunc = log.Fatalf
+
 func NewConfigService(cfg *config.Config) *ConfigService {
 	repo := repository.NewGitRepo(cfg.RepoPath, cfg.RepoURL)
 	err := repo.InitAllBranches()
 	if err != nil {
 		slog.Error("failed to clone repo", "error", err)
-		log.Fatalf("failed to clone repo: %v", err)
+		fatalFunc("failed to clone repo: %v", err)
 	}
 	return &ConfigService{repo: repo, cfg: cfg}
 }
