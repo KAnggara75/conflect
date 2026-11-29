@@ -161,7 +161,7 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewEncoder(w).Encode(resp); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
-	slog.Info("health check",
+	slog.Debug("health check",
 		"method", r.Method,
 		"path", r.URL.Path,
 		"remote_addr", middleware.GetClientIP(r),
