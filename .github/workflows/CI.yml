@@ -127,7 +127,7 @@ jobs:
     name: Build and Push to Docker Hub
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: KAnggara/DevOps/dockerbuild@v1.0.1
+      - uses: KAnggara/DevOps/dockerbuild@v1.0.2
         with:
           dockerfile_path: build/package/Dockerfile.distroless
           registry: docker.io
