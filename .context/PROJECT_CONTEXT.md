@@ -14,7 +14,7 @@ Tujuan utama Conflect adalah menyediakan layanan terpusat untuk mengelola, mengg
 * **HTTP Framework / Routing**: Go Standard Library `net/http` dengan *custom middleware chaining*
 * **Git Integration**: `github.com/go-git/go-git/v5`
 * **Parsing Utilities**: `gopkg.in/yaml.v3` (YAML), standard `encoding/json` (JSON), parser kustom internal (Properties)
-* **Observability & Metrics**: `github.com/prometheus/client_golang` (Prometheus Metrics di `/metrics`)
+* **Observability & Logging**: Go Standard Library `log/slog` (Structured Logging JSON/Text) & `github.com/prometheus/client_golang` (Prometheus Metrics di `/metrics`)
 * **DevOps & Tooling**: `Makefile`, `.air.toml` (Live Reloading), `.pre-commit-config.yaml` (Gitleaks & Golangci-lint)
 
 ---
