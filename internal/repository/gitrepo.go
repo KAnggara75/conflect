@@ -17,7 +17,7 @@ package repository
 import (
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -42,13 +42,13 @@ func (g *GitRepo) InitAllBranches() error {
 		return errors.New("repository URL is empty (please set REPO_URL environment variable or REPO_URL_FILE)")
 	}
 
-	log.Printf("🔍 Fetching remote branch list...")
+	slog.Info("fetching remote branch list")
 	branches, err := g.listRemoteBranches()
 	if err != nil {
 		return err
 	}
 
-	log.Printf("📋 Found %d remote branch(es): %v", len(branches), branches)
+	slog.Info("found remote branch(es)", "count", len(branches), "branches", branches)
 
 	for _, branch := range branches {
 		if _, err := g.EnsureBranch(branch); err != nil {
@@ -95,7 +95,7 @@ func (g *GitRepo) EnsureBranch(branch string) (string, error) {
 
 	targetPath := filepath.Join(g.Path, path)
 	if _, err := os.Stat(targetPath); os.IsNotExist(err) {
-		log.Printf("📦 Cloning branch %q into %s...", branch, targetPath)
+		slog.Info("cloning branch", "branch", branch, "target_path", targetPath)
 
 		cloneOpts := &git.CloneOptions{
 			URL:          g.URL,
@@ -109,12 +109,12 @@ func (g *GitRepo) EnsureBranch(branch string) (string, error) {
 
 		_, err := git.PlainClone(targetPath, false, cloneOpts)
 		if err != nil {
-			log.Printf("❌ Failed to clone branch %q into %s: %v", branch, targetPath, err)
+			slog.Error("failed to clone branch", "branch", branch, "target_path", targetPath, "error", err)
 			return "", fmt.Errorf("failed to clone branch %s: %w", branch, err)
 		}
-		log.Printf("✅ Successfully cloned branch %q into %s", branch, targetPath)
+		slog.Info("successfully cloned branch", "branch", branch, "target_path", targetPath)
 	} else {
-		log.Printf("ℹ️ Branch %q directory already exists at %s", branch, targetPath)
+		slog.Info("branch directory already exists", "branch", branch, "target_path", targetPath)
 	}
 	return targetPath, nil
 }

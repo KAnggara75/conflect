@@ -76,6 +76,23 @@ func TestNewConfigService(t *testing.T) {
 	if cs == nil || cs.repo == nil {
 		t.Fatalf("NewConfigService returned nil or invalid struct")
 	}
+
+	// Test error branch of NewConfigService when InitAllBranches fails
+	origFatal := fatalFunc
+	defer func() { fatalFunc = origFatal }()
+	var fatalCalled bool
+	fatalFunc = func(format string, v ...any) {
+		fatalCalled = true
+	}
+
+	invalidCfg := &config.Config{
+		RepoPath: t.TempDir(),
+		RepoURL:  "https://invalid-url-that-cannot-clone.example.com/repo.git",
+	}
+	_ = NewConfigService(invalidCfg)
+	if !fatalCalled {
+		t.Errorf("expected fatalFunc to be called on invalid repo clone")
+	}
 }
 
 func TestConfigService_LoadConfig_PathValidation(t *testing.T) {

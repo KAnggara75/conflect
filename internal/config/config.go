@@ -32,6 +32,8 @@ type Config struct {
 	Limit         int
 	Token         string
 	PullInterval  int
+	LogFormat     string
+	LogLevel      string
 }
 
 func Load() *Config {
@@ -49,6 +51,8 @@ func Load() *Config {
 		DefaultBranch: getEnv("DEFAULT_BRANCH", "main"),
 		Token:         readValue("APP_AUTH_SECRET", "APP_AUTH_SECRET_FILE", ""),
 		PullInterval:  getEnvInt("PULL_INTERVAL", 0),
+		LogFormat:     getEnv("LOG_FORMAT", "json"),
+		LogLevel:      getEnv("LOG_LEVEL", "info"),
 	}
 }
 

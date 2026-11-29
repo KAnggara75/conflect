@@ -14,7 +14,7 @@
  */
 package service
 
-import "log"
+import "log/slog"
 
 type Queue struct {
 	ch chan string
@@ -30,7 +30,7 @@ func (q *Queue) Enqueue(branch string) bool {
 	case q.ch <- branch:
 		return true
 	default:
-		log.Printf("⚠️  Queue full, dropping branch update: %s", branch)
+		slog.Warn("queue full, dropping branch update", "branch", branch)
 		return false
 	}
 }

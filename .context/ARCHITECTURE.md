@@ -131,7 +131,11 @@ Conflect mengadopsi arsitektur berlapis (*Layered Architecture*) dengan pemisaha
 2. **Health Check Probes**:
    - Endpoint `/health` mengembalikan status JSON `{ "status": "UP" }` tanpa middleware overhead, kompatibel dengan Kubernetes Liveness & Readiness probe.
 3. **Logging**:
-   - Middleware logging mencatat method, URL path, IP pemanggil, status code, dan latency setiap HTTP request.
+   - Structured logging berbasis Go standard library `log/slog` (`internal/util/logger`).
+   - Mendukung format output JSON (`LOG_FORMAT=json`, default untuk Kubernetes & Loki ingestion) atau Text (`LOG_FORMAT=text`).
+   - Level logging terstandarisasi (`LOG_LEVEL=debug|info|warn|error`, default: `info`).
+   - Middleware logging mencatat method, URL path, remote IP, status code, dan latency (ms) per HTTP request.
+   - Sesuai standar parser Loki / Grafana Promtail tanpa log level `UNK`.
 
 ---
 

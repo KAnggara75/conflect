@@ -165,3 +165,33 @@ Mengadopsi **Server-Sent Events (SSE)** sebagai protokol standar notifikasi peru
   * Otomatis mendukung fitur reconnect bawaan dari browser/HTTP client.
 * **Kerugian**:
   * Membutuhkan pengelolaan koneksi HTTP open-connection (persistent connection) di server Conflect.
+
+---
+
+## ADR 008: Migrasi ke Structured Logging Berbasis Standard Library `log/slog`
+
+* **Status**: Accepted
+* **Tanggal**: 2026-11-29
+* **Source**: GitHub Issue [#28](https://github.com/KAnggara75/conflect/issues/28)
+* **Tracking**: Implemented in `internal/util/logger`, `internal/delivery/http/middleware/logger.go`, `cmd/conflect`
+
+### Context
+Output log lama Conflect menggunakan `log.Printf` dengan format string bebas dan emoji karakter visual (`🔍`, `ℹ️`, `🚀`, `[GET]`). Hal ini mengakibatkan log parser pada Grafana, Loki, dan Promtail tidak dapat mengekstrak level log secara otomatis dan menilainya sebagai `(UNK)` / unknown. Diperlukan structured logging dengan format standar (JSON dan Text) dan level log yang terdefinisi.
+
+### Decision
+Menggunakan **`log/slog`** dari Go Standard Library (tersedia sejak Go 1.21+):
+1. Membuat package `internal/util/logger` dengan fungsi `Init(format, level string)`.
+2. Menyediakan konfigurasi environment:
+   - `LOG_FORMAT`: `json` (default) atau `text`.
+   - `LOG_LEVEL`: `debug`, `info` (default), `warn`, `error`.
+3. Menghapus ketergantungan pada `log.Printf` dan emoji pada log output aplikasi.
+4. Mematuhi prinsip *contained dependencies* (zero third-party logging library seperti Zap / Logrus).
+
+### Consequences / Trade-offs
+* **Keuntungan**:
+  * Log level terurai sempurna oleh parser JSON Loki (`level="info"`, `level="error"`, dsb).
+  * Menghilangkan log berlevel `UNK` di Grafana.
+  * Tetap mempertahankan zero external dependencies pada project.
+  * Fleksibilitas format JSON untuk Kubernetes/production dan text untuk local debugging.
+* **Kerugian**:
+  * Format log tidak lagi dihiasi emoji visual langsung pada terminal bila menggunakan format JSON default.
