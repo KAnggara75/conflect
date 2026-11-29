@@ -8,7 +8,8 @@ Dokumen ini mencatat **Architectural Decision Records (ADR)** untuk proyek **Con
 
 * **Status**: Accepted
 * **Tanggal**: 2025-09-22
-* **Source**: Codebase evidence & architecture design
+* **Source**: GitHub Issue [#17](https://github.com/KAnggara75/conflect/issues/17) & Codebase design
+* **Tracking**: Implemented in foundation architecture
 
 ### Context
 Aplikasi Conflect dikembangkan sebagai server konfigurasi terdistribusi dalam bahasa Go. Diperlukan struktur direktori yang terorganisir, standar, dan mencegah dependensi liar antar package serta pengimporan kode internal oleh modul eksternal.
@@ -30,7 +31,8 @@ Menerapkan [Standard Go Project Layout](https://github.com/golang-standards/proj
 
 * **Status**: Accepted
 * **Tanggal**: 2025-09-22
-* **Source**: Codebase evidence (`internal/service/queue.go`, `internal/worker/worker.go`)
+* **Source**: GitHub Issue [#18](https://github.com/KAnggara75/conflect/issues/18) & Codebase evidence (`internal/service/queue.go`, `internal/worker/worker.go`)
+* **Tracking**: Implemented in `internal/service/queue.go` & `internal/worker/worker.go`
 
 ### Context
 Saat Git Provider (seperti GitHub/GitLab/Bitbucket) mengirimkan Webhook trigger akibat adanya *push* ke branch, Conflect harus melakukan pembaruan lokal repositori (*git pull/fetch*). Jika proses Git ini dilakukan secara synchronous pada HTTP thread Webhook:
@@ -54,7 +56,8 @@ Menggunakan **Buffered Go Channel Queue** (`internal/service/queue.go`) di memor
 
 * **Status**: Accepted
 * **Tanggal**: 2025-09-22
-* **Source**: Codebase evidence (`internal/delivery/http/`)
+* **Source**: GitHub Issue [#19](https://github.com/KAnggara75/conflect/issues/19) & Codebase evidence (`internal/delivery/http/`)
+* **Tracking**: Implemented in `internal/delivery/http/`
 
 ### Context
 Aplikasi membutuhkan HTTP REST API untuk menyajikan konfigurasi, menerima webhook, dan mengekspos metrik Prometheus. Pemilihan web framework menentukan besar binary, performa, dan jumlah dependensi eksternal.
@@ -77,7 +80,8 @@ Menggunakan **Standard Library Go (`net/http`)** yang dikombinasikan dengan pemb
 
 * **Status**: Accepted
 * **Tanggal**: 2025-09-22
-* **Source**: Developer interview & codebase evidence (`internal/util/ratelimiter.go`)
+* **Source**: GitHub Issue [#20](https://github.com/KAnggara75/conflect/issues/20) & Codebase evidence (`internal/util/ratelimiter.go`)
+* **Tracking**: Implemented in `internal/util/ratelimiter.go`
 
 ### Context
 Untuk mencegah penyalahgunaan (*abuse*) atau serangan *Denial of Service (DoS)* terhadap endpoint konfigurasi dan webhook, server memerlukan mekanisme *rate limiting* berdasarkan IP atau Token tanpa menambah dependensi eksternal.
@@ -99,7 +103,8 @@ Mengimplementasikan **In-Memory Rate Limiter** (`internal/util/ratelimiter.go`) 
 
 * **Status**: Accepted
 * **Tanggal**: 2026-08-08
-* **Source**: Codebase evidence (`internal/worker/periodic.go`)
+* **Source**: GitHub Issue [#16](https://github.com/KAnggara75/conflect/issues/16) & Codebase evidence (`internal/worker/periodic.go`)
+* **Tracking**: Implemented via commit [`c989d69`](https://github.com/KAnggara75/conflect/commit/c989d69)
 
 ### Context
 Beberapa lingkungan jaringan privat atau firewall melarang webhook masuk dari Git Provider publik ke dalam server internal Conflect. Selain itu, jika ada webhook yang terlewat akibat restart atau downtime, server membutuhkan mekanisme rekonsiliasi berkala.
@@ -120,7 +125,8 @@ Menambahkan modul `StartPeriodicPull` di `internal/worker/periodic.go` yang dija
 
 * **Status**: Accepted
 * **Tanggal**: 2026-11-29
-* **Source**: Developer interview
+* **Source**: GitHub Issue [#21](https://github.com/KAnggara75/conflect/issues/21) & Developer interview
+* **Tracking**: Open for implementation ([#21](https://github.com/KAnggara75/conflect/issues/21))
 
 ### Context
 Pembacaan dan parsing file konfigurasi (YAML, JSON, Properties) dari disk lokal pada setiap request HTTP berpotensi membebani I/O disk saat trafik tinggi, meskipun pembacaan dilakukan dari disk lokal.
@@ -143,7 +149,8 @@ Memilih strategi caching berbasis **In-Memory Cache (sync.Map / RWMutex dengan T
 
 * **Status**: Accepted
 * **Tanggal**: 2026-11-29
-* **Source**: Developer interview
+* **Source**: GitHub Issue [#22](https://github.com/KAnggara75/conflect/issues/22) & Developer interview
+* **Tracking**: Open for implementation ([#22](https://github.com/KAnggara75/conflect/issues/22))
 
 ### Context
 Aplikasi client mikroservis memerlukan mekanisme untuk menerima pembaruan konfigurasi secara langsung (*real-time push*) saat terjadi perubahan di Git, tanpa harus melakukan *polling* berkala yang membuang bandwidth.
