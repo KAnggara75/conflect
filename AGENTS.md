@@ -18,7 +18,7 @@ Seluruh dokumentasi arsitektur dasar dan keputusan teknis tersimpan di dalam fol
 * [.context/CODEBASE_MAP.md](.context/CODEBASE_MAP.md) — Peta modul, tanggung jawab komponen, key files, dependensi, dan konsumer.
 * [.context/ARCHITECTURE.md](.context/ARCHITECTURE.md) — Diagram alur sistem (Mermaid), model concurrency, telemetri, dan batasan layer.
 * [.context/PROJECT_CONTEXT.md](.context/PROJECT_CONTEXT.md) — Visi sistem, domain glossary, konvensi kode, dan batasan runtime (hard constraints).
-* [.context/DECISIONS.md](.context/DECISIONS.md) — Architecture Decision Records (ADR-001 hingga ADR-007) bersifat append-only.
+* [.context/DECISIONS.md](.context/DECISIONS.md) — Architecture Decision Records (ADR-001 hingga ADR-008) bersifat append-only.
 * [.context/TODO.md](.context/TODO.md) — Rencana kerja, technical debt, dan task implementasi prioritas.
 
 ---

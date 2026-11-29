@@ -23,5 +23,6 @@ _Inisiatif refaktorisasi jangka panjang dan penguatan produksi._
 - [ ] **Multi-Repository Support**: Menambahkan kemampuan membaca dari banyak repositori Git secara terdistribusi (*multi-source configuration*).
 - [ ] **Property Value Encryption ({cipher})**: Fitur dekripsi otomatis nilai rahasia dalam konfigurasi yang dienkripsi dengan pola `{cipher}AES...`.
 - [ ] **Integration & E2E Tests**: Pengujian end-to-end otomatis yang mensimulasikan webhook push Git dari provider luar hingga pembaruan konfigurasi terbaca di client API.
+- [x] **Structured Logging Migration**: Mengganti `log.Printf` dengan `log/slog` (JSON/Text handler) untuk kompatibilitas Loki/Grafana tanpa level `UNK` ([.context/DECISIONS.md#adr-008](.context/DECISIONS.md#adr-008)).
 - [x] **Multi-stage Dockerfile Optimization**: Menyediakan `build/package/Dockerfile.distroless` berbasis `gcr.io/distroless/cc-debian12:nonroot` untuk meminimalkan surface area CVE OS.
 - [ ] **Helm Chart**: Menyediakan Helm Chart resmi untuk Kubernetes deployment.
