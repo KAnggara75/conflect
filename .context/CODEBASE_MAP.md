@@ -9,7 +9,7 @@ conflect/
 ├── .dockerignore                # Daftar file/folder yang dikecualikan dari Docker build
 ├── .gitignore                   # Daftar file/folder yang diabaikan oleh Git
 ├── .pre-commit-config.yaml      # Konfigurasi hook pre-commit (gitleaks & golangci-lint)
-├── LICENSE                      # Lisensi proyek (GNU General Public License v3.0)
+├── LICENSE                      # Lisensi proyek (Apache License 2.0)
 ├── Makefile                     # Build automation, linting, testing, dan Docker packaging
 ├── README.md                    # Dokumentasi utama proyek & petunjuk penggunaan
 ├── SECURITY.md                  # Kebijakan pelaporan kerentanan keamanan
