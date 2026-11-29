@@ -16,7 +16,7 @@
 package worker
 
 import (
-	"log"
+	"log/slog"
 	"time"
 
 	"github.com/KAnggara75/conflect/internal/config"
@@ -26,11 +26,11 @@ import (
 // StartPeriodicPull starts a ticker if cfg.PullInterval > 0 and periodically enqueues all branches.
 func StartPeriodicPull(cfg *config.Config, q *service.Queue, s *service.ConfigService) {
 	if cfg == nil || cfg.PullInterval <= 0 {
-		log.Println("ℹ️  Periodic pull disabled (PULL_INTERVAL is not set or <= 0)")
+		slog.Info("periodic pull disabled (PULL_INTERVAL is not set or <= 0)")
 		return
 	}
 
-	log.Printf("⏱️  Starting periodic pull worker with interval %d seconds...", cfg.PullInterval)
+	slog.Info("starting periodic pull worker", "interval_seconds", cfg.PullInterval)
 
 	ticker := time.NewTicker(time.Duration(cfg.PullInterval) * time.Second)
 	defer ticker.Stop()
@@ -38,16 +38,16 @@ func StartPeriodicPull(cfg *config.Config, q *service.Queue, s *service.ConfigSe
 	for range ticker.C {
 		branches, err := s.ListBranches()
 		if err != nil {
-			log.Printf("❌ Failed to list branches for periodic pull: %v", err)
+			slog.Error("failed to list branches for periodic pull", "error", err)
 			continue
 		}
 
-		log.Printf("🔄 Periodic pull triggered for %d branch(es)...", len(branches))
+		slog.Info("periodic pull triggered", "branch_count", len(branches))
 		for _, branch := range branches {
 			if q.Enqueue(branch) {
-				log.Printf("📥 Enqueued branch %q via periodic pull", branch)
+				slog.Info("enqueued branch via periodic pull", "branch", branch)
 			} else {
-				log.Printf("⚠️  Queue full, skipped periodic pull for branch %q", branch)
+				slog.Warn("queue full, skipped periodic pull", "branch", branch)
 			}
 		}
 	}

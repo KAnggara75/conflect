@@ -16,16 +16,19 @@
 package main
 
 import (
-	"log"
+	"log/slog"
+	"os"
 
 	"github.com/KAnggara75/conflect/internal/config"
 	"github.com/KAnggara75/conflect/internal/delivery/http"
 	"github.com/KAnggara75/conflect/internal/service"
+	"github.com/KAnggara75/conflect/internal/util/logger"
 	"github.com/KAnggara75/conflect/internal/worker"
 )
 
 func main() {
 	cfg := config.Load()
+	logger.Init(cfg.LogFormat, cfg.LogLevel)
 
 	// queue and service layer
 	queue := service.NewQueue(100)
@@ -37,5 +40,8 @@ func main() {
 
 	// start HTTP server
 	server := http.NewServer(cfg, queue, configService)
-	log.Fatal(server.Start())
+	if err := server.Start(); err != nil {
+		slog.Error("server startup error", "error", err)
+		os.Exit(1)
+	}
 }

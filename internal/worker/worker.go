@@ -16,7 +16,7 @@
 package worker
 
 import (
-	"log"
+	"log/slog"
 
 	"github.com/KAnggara75/conflect/internal/service"
 )
@@ -24,9 +24,9 @@ import (
 func Start(q *service.Queue, s *service.ConfigService) {
 	for branch := range q.Dequeue() {
 		if err := s.UpdateRepo(branch); err != nil {
-			log.Printf("repo update failed for branch %s: %v", branch, err)
+			slog.Error("repo update failed", "branch", branch, "error", err)
 		} else {
-			log.Printf("repo %s updated successfully", branch)
+			slog.Info("repo updated successfully", "branch", branch)
 		}
 	}
 }

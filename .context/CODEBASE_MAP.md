@@ -63,6 +63,9 @@ conflect/
 │   │   ├── queue.go             # Antrean buffered channel untuk Webhook & periodic worker
 │   │   └── queue_test.go        # Unit test antrean pembaruan
 │   ├── util/                    # Utility umum terpakai ulang
+│   │   ├── logger/              # Inisialisasi structured logger berbasis log/slog
+│   │   │   ├── logger.go        # Init handler JSON / Text dan konfigurasi log level
+│   │   │   └── logger_test.go   # Unit test logger
 │   │   ├── ratelimiter.go       # Implementasi sliding window / token rate limiter
 │   │   └── ratelimiter_test.go  # Unit test rate limiter
 │   └── worker/                  # Background Jobs & Asynchronous Processing

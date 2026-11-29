@@ -18,6 +18,7 @@ package service
 import (
 	"fmt"
 	"log"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -38,6 +39,7 @@ func NewConfigService(cfg *config.Config) *ConfigService {
 	repo := repository.NewGitRepo(cfg.RepoPath, cfg.RepoURL)
 	err := repo.InitAllBranches()
 	if err != nil {
+		slog.Error("failed to clone repo", "error", err)
 		log.Fatalf("failed to clone repo: %v", err)
 	}
 	return &ConfigService{repo: repo, cfg: cfg}
@@ -48,7 +50,7 @@ func NewConfigServiceFromRepo(repo *repository.GitRepo, cfg *config.Config) *Con
 }
 
 func (c *ConfigService) UpdateRepo(branch string) error {
-	log.Printf("Pulling latest config for branch %s...", branch)
+	slog.Info("pulling latest config for branch", "branch", branch)
 	return c.repo.Pull(branch)
 }
 
@@ -70,7 +72,7 @@ func (c *ConfigService) LoadConfig(appName, env, label string) *dto.ConfigRespon
 
 	// validate inputs used as path components to avoid directory traversal
 	if !isSafePathComponent(appName) || !isSafePathComponent(env) {
-		log.Printf("invalid appName or env: appName=%q, env=%q", appName, env)
+		slog.Warn("invalid appName or env", "app_name", appName, "env", env)
 		return response
 	}
 
@@ -79,7 +81,7 @@ func (c *ConfigService) LoadConfig(appName, env, label string) *dto.ConfigRespon
 	}
 
 	if !isSafePathComponent(label) {
-		log.Printf("invalid label: %q", label)
+		slog.Warn("invalid label", "label", label)
 		return response
 	}
 
@@ -87,13 +89,13 @@ func (c *ConfigService) LoadConfig(appName, env, label string) *dto.ConfigRespon
 
 	candidates, err := c.generateConfigCandidates(appName, env, label)
 	if err != nil {
-		log.Println(err)
+		slog.Error("failed to generate config candidates", "error", err)
 		return response
 	}
 
 	data, err := c.findAndReadAllConfigs(label, env, candidates)
 	if err != nil {
-		log.Println(err)
+		slog.Error("failed to read configs", "error", err)
 		return response
 	}
 	response.PropertySources = data
@@ -171,7 +173,7 @@ func (c *ConfigService) generateConfigCandidates(appName, env, label string) ([]
 	candidates = append(candidates, applicationFiles...)
 	candidates = append(candidates, globalFiles...)
 
-	log.Printf("Read File candidates: %v", candidates)
+	slog.Debug("read file candidates", "candidates", candidates)
 
 	return candidates, nil
 }

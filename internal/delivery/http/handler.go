@@ -17,7 +17,7 @@ package http
 import (
 	"context"
 	"encoding/json"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -118,7 +118,7 @@ func (s *Server) Start() error {
 
 	// Start server in goroutine
 	go func() {
-		log.Printf("🚀 Conflect server running at :%s", s.cfg.Port)
+		slog.Info("conflect server running", "port", s.cfg.Port)
 		serverErrors <- srv.ListenAndServe()
 	}()
 
@@ -131,7 +131,7 @@ func (s *Server) Start() error {
 	case err := <-serverErrors:
 		return err
 	case sig := <-quit:
-		log.Printf("⚠️  Received signal %v, initiating graceful shutdown...", sig)
+		slog.Warn("received signal, initiating graceful shutdown", "signal", sig.String())
 	}
 
 	// Create context with timeout for graceful shutdown
@@ -140,11 +140,11 @@ func (s *Server) Start() error {
 
 	// Attempt graceful shutdown
 	if err := srv.Shutdown(ctx); err != nil {
-		log.Printf("❌ Graceful shutdown failed: %v, forcing exit", err)
+		slog.Error("graceful shutdown failed, forcing exit", "error", err)
 		return srv.Close()
 	}
 
-	log.Println("✅ Server gracefully stopped")
+	slog.Info("server gracefully stopped")
 	return nil
 }
 
@@ -161,7 +161,12 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewEncoder(w).Encode(resp); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
-	log.Printf("[%s-HEALTH] %s %s in %v", r.Method, r.RemoteAddr, r.URL.Path, time.Since(start))
+	slog.Info("health check",
+		"method", r.Method,
+		"path", r.URL.Path,
+		"remote_addr", r.RemoteAddr,
+		"duration_ms", float64(time.Since(start).Microseconds())/1000.0,
+	)
 }
 
 func (s *Server) handleWebhook(w http.ResponseWriter, r *http.Request) {
@@ -179,14 +184,14 @@ func (s *Server) handleWebhook(w http.ResponseWriter, r *http.Request) {
 	branch := parts[len(parts)-1]
 	after := payload.After
 
-	log.Printf("🔔 Webhook received for branch %q: after=%s", branch, after)
+	slog.Info("webhook received", "branch", branch, "after", after)
 
 	w.Header().Set("Content-Type", "application/json")
 
 	if after != "" && s.configService != nil {
 		if currentSHA, err := s.configService.GetBranchSHA(branch); err == nil && currentSHA != "" {
 			if strings.EqualFold(strings.TrimSpace(currentSHA), strings.TrimSpace(after)) {
-				log.Printf("ℹ️ Branch %q is already up to date at commit %s, skipping queue", branch, after)
+				slog.Info("branch already up to date, skipping queue", "branch", branch, "sha", after)
 				w.WriteHeader(http.StatusOK)
 				_ = json.NewEncoder(w).Encode(map[string]string{
 					"status":  "up_to_date",
