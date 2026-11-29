@@ -216,6 +216,25 @@ func TestGetClientIP(t *testing.T) {
 		expectedIP string
 	}{
 		{
+			name: "CF-Connecting-IP takes highest priority (Cloudflare proxy)",
+			headers: map[string]string{
+				"CF-Connecting-IP": "103.21.244.2",
+				"X-Forwarded-For":  "10.42.0.55",
+				"X-Real-IP":        "10.42.0.55",
+			},
+			remoteAddr: "10.42.0.55:52362",
+			expectedIP: "103.21.244.2",
+		},
+		{
+			name: "True-Client-IP takes priority when CF-Connecting-IP absent",
+			headers: map[string]string{
+				"True-Client-IP":  "103.21.244.3",
+				"X-Forwarded-For": "10.42.0.55",
+			},
+			remoteAddr: "10.42.0.55:52362",
+			expectedIP: "103.21.244.3",
+		},
+		{
 			name: "single X-Forwarded-For",
 			headers: map[string]string{
 				"X-Forwarded-For": "203.0.113.195",
