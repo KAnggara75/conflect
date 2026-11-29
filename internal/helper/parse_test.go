@@ -278,3 +278,36 @@ key2=value2
 		})
 	}
 }
+
+func TestParseProperties_NoSeparator(t *testing.T) {
+	data := []byte("invalid_line_without_separator\nkey1=value1\nanother_invalid_line\n")
+	expected := map[string]any{"key1": "value1"}
+	result := parseProperties(data)
+	if !reflect.DeepEqual(result, expected) {
+		t.Errorf("parseProperties() = %v, want %v", result, expected)
+	}
+}
+
+func TestFlattenMap_AnyKeys(t *testing.T) {
+	input := map[any]any{
+		"top": "value",
+		42:    "number_key",
+		"nested": map[any]any{
+			"inner": true,
+			99:      []any{"a", "b"},
+		},
+	}
+	out := make(map[string]any)
+	flattenMap("", input, out)
+
+	expected := map[string]any{
+		"top":          "value",
+		"42":           "number_key",
+		"nested.inner": true,
+		"nested.99":    []any{"a", "b"},
+	}
+
+	if !reflect.DeepEqual(out, expected) {
+		t.Errorf("flattenMap() = %v, want %v", out, expected)
+	}
+}

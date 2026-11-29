@@ -17,13 +17,18 @@ package http
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"testing"
 	"time"
+
+	"github.com/go-git/go-git/v5"
+	"github.com/go-git/go-git/v5/plumbing/object"
 
 	"github.com/KAnggara75/conflect/internal/config"
 	"github.com/KAnggara75/conflect/internal/repository"
@@ -224,5 +229,115 @@ func TestServer_StartAndShutdown(t *testing.T) {
 		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("server start did not return after SIGINT")
+	}
+}
+
+func TestHandleWebhook_AlreadyUpToDateSHA(t *testing.T) {
+	tmpDir := t.TempDir()
+	mainDir := filepath.Join(tmpDir, "main")
+
+	gitRepo, err := git.PlainInit(mainDir, false)
+	if err != nil {
+		t.Fatalf("failed to init git repo: %v", err)
+	}
+	wt, err := gitRepo.Worktree()
+	if err != nil {
+		t.Fatalf("failed to get worktree: %v", err)
+	}
+	_ = os.WriteFile(filepath.Join(mainDir, "app.yaml"), []byte("k: v"), 0644)
+	_, _ = wt.Add("app.yaml")
+	hash, err := wt.Commit("initial", &git.CommitOptions{
+		Author: &object.Signature{Name: "Test", Email: "test@example.com", When: time.Now()},
+	})
+	if err != nil {
+		t.Fatalf("failed to commit: %v", err)
+	}
+
+	cfg := &config.Config{RepoPath: tmpDir, DefaultBranch: "main"}
+	repo := repository.NewGitRepo(tmpDir, "")
+	cs := service.NewConfigServiceFromRepo(repo, cfg)
+	q := service.NewQueue(10)
+
+	srv := &Server{
+		cfg:           cfg,
+		queue:         q,
+		configService: cs,
+	}
+
+	t.Run("Matching SHA skips queue and returns 200 up_to_date", func(t *testing.T) {
+		payload := map[string]string{
+			"ref":   "refs/heads/main",
+			"after": strings.ToUpper(hash.String()),
+		}
+		body, _ := json.Marshal(payload)
+
+		req := httptest.NewRequest(http.MethodPost, "/webhook", bytes.NewBuffer(body))
+		w := httptest.NewRecorder()
+		srv.handleWebhook(w, req)
+
+		if w.Code != http.StatusOK {
+			t.Fatalf("expected 200, got %d: %s", w.Code, w.Body.String())
+		}
+		var resp map[string]string
+		if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+			t.Fatalf("unmarshal response: %v", err)
+		}
+		if resp["status"] != "up_to_date" {
+			t.Errorf("expected status 'up_to_date', got %q", resp["status"])
+		}
+	})
+
+	t.Run("Different SHA enqueues and returns 202 accepted", func(t *testing.T) {
+		payload := map[string]string{
+			"ref":   "refs/heads/main",
+			"after": "0000000000000000000000000000000000000000",
+		}
+		body, _ := json.Marshal(payload)
+
+		req := httptest.NewRequest(http.MethodPost, "/webhook", bytes.NewBuffer(body))
+		w := httptest.NewRecorder()
+		srv.handleWebhook(w, req)
+
+		if w.Code != http.StatusAccepted {
+			t.Fatalf("expected 202, got %d", w.Code)
+		}
+	})
+}
+
+type failingResponseWriter struct {
+	header http.Header
+	code   int
+}
+
+func (f *failingResponseWriter) Header() http.Header {
+	if f.header == nil {
+		f.header = make(http.Header)
+	}
+	return f.header
+}
+
+func (f *failingResponseWriter) Write([]byte) (int, error) {
+	return 0, errors.New("write error")
+}
+
+func (f *failingResponseWriter) WriteHeader(statusCode int) {
+	f.code = statusCode
+}
+
+func TestHealth_WriteError(t *testing.T) {
+	srv := &Server{cfg: &config.Config{}}
+	req := httptest.NewRequest(http.MethodGet, "/health", nil)
+	fw := &failingResponseWriter{}
+	srv.health(fw, req)
+	if fw.code != http.StatusInternalServerError {
+		t.Errorf("expected status 500 after encode error, got %d", fw.code)
+	}
+}
+
+func TestServer_StartError(t *testing.T) {
+	cfg := &config.Config{Port: "invalid-port"}
+	srv := NewServer(cfg, service.NewQueue(1), nil)
+	if err := srv.Start(); err == nil {
+		t.Error("expected error when starting server on invalid port")
 	}
 }

@@ -276,3 +276,74 @@ func TestGitRepo_EnsureBranch_Clone(t *testing.T) {
 		t.Error("expected clone error for invalid remote URL")
 	}
 }
+
+func TestGitRepo_ErrorPaths(t *testing.T) {
+	t.Run("InitAllBranches with invalid remote URL", func(t *testing.T) {
+		repo := NewGitRepo(t.TempDir(), "http://invalid.url.that.does.not.exist/repo.git")
+		if err := repo.InitAllBranches(); err == nil {
+			t.Error("expected error for invalid remote URL")
+		}
+	})
+
+	t.Run("InitAllBranches EnsureBranch fails when local dir is read-only", func(t *testing.T) {
+		originDir := t.TempDir()
+		originGit, err := git.PlainInit(originDir, false)
+		if err != nil {
+			t.Fatalf("failed to init origin repo: %v", err)
+		}
+		wt, _ := originGit.Worktree()
+		_ = os.WriteFile(filepath.Join(originDir, "file.txt"), []byte("v1"), 0644)
+		_, _ = wt.Add("file.txt")
+		h, _ := wt.Commit("init", &git.CommitOptions{
+			Author: &object.Signature{Name: "Test", Email: "test@example.com", When: time.Now()},
+		})
+		_ = originGit.Storer.SetReference(plumbing.NewHashReference(plumbing.NewBranchReferenceName("main"), h))
+
+		roDir := t.TempDir()
+		if err := os.Chmod(roDir, 0555); err != nil {
+			t.Fatalf("chmod failed: %v", err)
+		}
+		t.Cleanup(func() { _ = os.Chmod(roDir, 0755) })
+
+		repo := NewGitRepo(roDir, originDir)
+		if err := repo.InitAllBranches(); err == nil {
+			t.Error("expected error when local repo dir is read-only")
+		}
+	})
+
+	t.Run("GetCommitHashFromBranch with no commits (HEAD missing)", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		branchPath := filepath.Join(tmpDir, "empty-head")
+		if _, err := git.PlainInit(branchPath, false); err != nil {
+			t.Fatalf("failed to init repo: %v", err)
+		}
+		repo := NewGitRepo(tmpDir, "")
+		if _, err := repo.GetCommitHashFromBranch("empty-head"); err == nil {
+			t.Error("expected error when repo has no commits")
+		}
+	})
+
+	t.Run("Pull on bare repository fails getting worktree", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		barePath := filepath.Join(tmpDir, "bare")
+		if _, err := git.PlainInit(barePath, true); err != nil {
+			t.Fatalf("failed to init bare repo: %v", err)
+		}
+		repo := NewGitRepo(tmpDir, "")
+		if err := repo.Pull("bare"); err == nil {
+			t.Error("expected error pulling bare repository")
+		}
+	})
+
+	t.Run("Pull fails when remote origin is missing", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		branchPath := filepath.Join(tmpDir, "noremote")
+		if _, err := git.PlainInit(branchPath, false); err != nil {
+			t.Fatalf("failed to init repo: %v", err)
+		}
+		repo := NewGitRepo(tmpDir, "")
+		if err := repo.Pull("noremote"); err == nil {
+			t.Error("expected error pulling repo without remote")
+		}
+	})
+}

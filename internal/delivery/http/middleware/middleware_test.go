@@ -19,11 +19,19 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
 )
+
+type errReader struct{}
+
+func (errReader) Read([]byte) (int, error) {
+	return 0, errors.New("read failed")
+}
 
 func TestAuthMiddleware(t *testing.T) {
 	cfg := AuthConfig{Token: "secret-token"}
@@ -123,13 +131,33 @@ func TestVerifySignature(t *testing.T) {
 		mac.Write(body)
 		signature := "sha256=" + hex.EncodeToString(mac.Sum(nil))
 
+		var downstreamBody []byte
+		mwCopy := VerifySignature(cfg)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			downstreamBody, _ = io.ReadAll(r.Body)
+			w.WriteHeader(http.StatusOK)
+		}))
+
 		req := httptest.NewRequest("POST", "/webhook", bytes.NewReader(body))
 		req.Header.Set("X-Hub-Signature-256", signature)
 		rec := httptest.NewRecorder()
-		handler.ServeHTTP(rec, req)
+		mwCopy.ServeHTTP(rec, req)
 
 		if rec.Code != http.StatusOK {
 			t.Errorf("expected 200, got %d", rec.Code)
+		}
+		if !bytes.Equal(downstreamBody, body) {
+			t.Errorf("expected downstream body %q, got %q", body, downstreamBody)
+		}
+	})
+
+	t.Run("Body Read Error", func(t *testing.T) {
+		req := httptest.NewRequest("POST", "/webhook", errReader{})
+		req.Header.Set("X-Hub-Signature-256", "sha256=anything")
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+
+		if rec.Code != http.StatusInternalServerError {
+			t.Errorf("expected 500, got %d", rec.Code)
 		}
 	})
 }
