@@ -107,8 +107,8 @@ jobs:
       - name: Build
         run: go build -v -o conflect cmd/conflect/conflect.go
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload a Build Artifact
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: conflect-binary
           path: conflect
