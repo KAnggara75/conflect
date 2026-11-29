@@ -42,6 +42,8 @@ jobs:
         with:
           go-version: ${{ matrix.go-version }}
           check-latest: true
+          cache: true
+          cache-dependency-path: go.sum
 
       - name: Download dependencies
         run: go mod download
@@ -99,6 +101,8 @@ jobs:
         uses: actions/setup-go@v7.0.0
         with:
           go-version: "1.26"
+          cache: true
+          cache-dependency-path: go.sum
 
       - name: Build
         run: go build -v -o conflect cmd/conflect/conflect.go
