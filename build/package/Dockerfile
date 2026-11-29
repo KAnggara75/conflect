@@ -1,7 +1,7 @@
 # ===========================
 # Stage 1: Build
 # ===========================
-FROM golang:1.26.0-bookworm AS builder
+FROM golang:1.27-bookworm AS builder
 
 # Set working directory
 WORKDIR /app
@@ -23,7 +23,7 @@ RUN CGO_ENABLED=1 GOOS=linux go build -o conflect ./cmd/conflect
 FROM debian:bookworm-slim
 
 # CA certs tetap dibutuhkan
-RUN apt-get update && apt-get install -y ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get upgrade -y && apt-get install -y ca-certificates && rm -rf /var/lib/apt/lists/*
 
 # Tambahkan user non-root (tetap sama konsepnya)
 RUN useradd -u 1001 -m appuser
