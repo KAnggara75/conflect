@@ -23,24 +23,32 @@ RUN CGO_ENABLED=1 GOOS=linux go build -o conflect ./cmd/conflect \
 # ===========================
 FROM gcr.io/distroless/cc-debian12:nonroot
 
+ARG VCS_REF
+ARG BUILD_DATE
+
 WORKDIR /app
 
 # Copy binary dan direktori kerja dari builder dengan ownership nonroot (UID 65532)
-COPY --from=builder --chown=nonroot:nonroot /app/conflect .
-COPY --from=builder --chown=nonroot:nonroot /app/tmp ./tmp
+COPY --from=builder --chown=nonroot:nonroot /app/conflect /app/conflect
+COPY --from=builder --chown=nonroot:nonroot /app/tmp /app/tmp
 
-# Gunakan user non-root
-USER nonroot
+# Gunakan user non-root eksplisit
+USER 65532:65532
 
 # Environment variables default (bisa dioverride di docker run)
 ENV APP_PORT=8080
 EXPOSE 8080
 
-# Labels (metadata image)
+# Labels (OCI Image Specification metadata untuk Docker Hub)
 LABEL org.opencontainers.image.title="Conflect" \
       org.opencontainers.image.description="Spring Cloud Config alternative in Go" \
       org.opencontainers.image.source="https://github.com/KAnggara75/conflect" \
-      org.opencontainers.image.licenses="Apache-2.0"
+      org.opencontainers.image.url="https://github.com/KAnggara75/conflect" \
+      org.opencontainers.image.documentation="https://github.com/KAnggara75/conflect/wiki" \
+      org.opencontainers.image.revision="${VCS_REF}" \
+      org.opencontainers.image.created="${BUILD_DATE}" \
+      org.opencontainers.image.licenses="GPL-3.0"
 
 # Jalankan aplikasi
-ENTRYPOINT ["./conflect"]
+ENTRYPOINT ["/app/conflect"]
+CMD [""]
