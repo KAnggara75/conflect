@@ -31,7 +31,7 @@ func Logging(next http.Handler) http.Handler {
 		slog.Info("http request",
 			"method", r.Method,
 			"path", r.URL.Path,
-			"remote_addr", r.RemoteAddr,
+			"remote_addr", GetClientIP(r),
 			"duration_ms", float64(duration.Microseconds())/1000.0,
 		)
 	})

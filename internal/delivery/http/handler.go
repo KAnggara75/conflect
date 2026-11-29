@@ -164,7 +164,7 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 	slog.Info("health check",
 		"method", r.Method,
 		"path", r.URL.Path,
-		"remote_addr", r.RemoteAddr,
+		"remote_addr", middleware.GetClientIP(r),
 		"duration_ms", float64(time.Since(start).Microseconds())/1000.0,
 	)
 }

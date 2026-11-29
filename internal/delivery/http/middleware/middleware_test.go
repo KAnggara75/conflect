@@ -207,3 +207,100 @@ func TestChainAndLogging(t *testing.T) {
 		t.Errorf("expected 200, got %d", rec.Code)
 	}
 }
+
+func TestGetClientIP(t *testing.T) {
+	tests := []struct {
+		name       string
+		headers    map[string]string
+		remoteAddr string
+		expectedIP string
+	}{
+		{
+			name: "CF-Connecting-IP takes highest priority (Cloudflare proxy)",
+			headers: map[string]string{
+				"CF-Connecting-IP": "103.21.244.2",
+				"X-Forwarded-For":  "10.42.0.55",
+				"X-Real-IP":        "10.42.0.55",
+			},
+			remoteAddr: "10.42.0.55:52362",
+			expectedIP: "103.21.244.2",
+		},
+		{
+			name: "True-Client-IP takes priority when CF-Connecting-IP absent",
+			headers: map[string]string{
+				"True-Client-IP":  "103.21.244.3",
+				"X-Forwarded-For": "10.42.0.55",
+			},
+			remoteAddr: "10.42.0.55:52362",
+			expectedIP: "103.21.244.3",
+		},
+		{
+			name: "single X-Forwarded-For",
+			headers: map[string]string{
+				"X-Forwarded-For": "203.0.113.195",
+			},
+			remoteAddr: "10.42.0.55:52362",
+			expectedIP: "203.0.113.195",
+		},
+		{
+			name: "multiple X-Forwarded-For picks first",
+			headers: map[string]string{
+				"X-Forwarded-For": "203.0.113.195, 10.42.0.55, 10.43.0.1",
+			},
+			remoteAddr: "10.42.0.55:52362",
+			expectedIP: "203.0.113.195",
+		},
+		{
+			name: "empty X-Forwarded-For falls back to X-Real-IP",
+			headers: map[string]string{
+				"X-Forwarded-For": "",
+				"X-Real-IP":       "198.51.100.17",
+			},
+			remoteAddr: "10.42.0.55:52362",
+			expectedIP: "198.51.100.17",
+		},
+		{
+			name: "only X-Real-IP present",
+			headers: map[string]string{
+				"X-Real-IP": "198.51.100.17",
+			},
+			remoteAddr: "10.42.0.55:52362",
+			expectedIP: "198.51.100.17",
+		},
+		{
+			name:       "fallback to RemoteAddr with port",
+			headers:    map[string]string{},
+			remoteAddr: "10.42.0.1:44220",
+			expectedIP: "10.42.0.1",
+		},
+		{
+			name:       "fallback to RemoteAddr without port",
+			headers:    map[string]string{},
+			remoteAddr: "10.42.0.1",
+			expectedIP: "10.42.0.1",
+		},
+		{
+			name: "spaces in X-Forwarded-For handled cleanly",
+			headers: map[string]string{
+				"X-Forwarded-For": "   192.0.2.1   , 10.0.0.1 ",
+			},
+			remoteAddr: "127.0.0.1:8080",
+			expectedIP: "192.0.2.1",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req := httptest.NewRequest("GET", "/test", nil)
+			req.RemoteAddr = tt.remoteAddr
+			for k, v := range tt.headers {
+				req.Header.Set(k, v)
+			}
+
+			actualIP := GetClientIP(req)
+			if actualIP != tt.expectedIP {
+				t.Errorf("GetClientIP() = %q, expected %q", actualIP, tt.expectedIP)
+			}
+		})
+	}
+}
