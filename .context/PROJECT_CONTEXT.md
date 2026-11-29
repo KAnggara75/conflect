@@ -10,7 +10,7 @@ Tujuan utama Conflect adalah menyediakan layanan terpusat untuk mengelola, mengg
 
 ## 2. Tech Stack & Framework
 
-* **Bahasa Pemrograman**: Go (`go 1.25+`, teruji kompatibel hingga `go 1.27+`)
+* **Bahasa Pemrograman**: Go (`go 1.26+`, teruji pada `go 1.26.0` & `1.27+`)
 * **HTTP Framework / Routing**: Go Standard Library `net/http` dengan *custom middleware chaining*
 * **Git Integration**: `github.com/go-git/go-git/v5`
 * **Parsing Utilities**: `gopkg.in/yaml.v3` (YAML), standard `encoding/json` (JSON), parser kustom internal (Properties)
