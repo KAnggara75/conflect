@@ -32,6 +32,7 @@ Seluruh dokumentasi arsitektur dasar dan keputusan teknis tersimpan di dalam fol
 3. **Contained Dependencies**:
    * Utamakan implementasi lokal (*in-memory/zero runtime dependency*) daripada menambahkan database/broker pihak ketiga (seperti Redis/RabbitMQ).
 4. **Delivery & Commit Standards**:
+   * **DILARANG** melakukan `git commit` maupun `git push` tanpa perintah eksplisit dari user.
    * Gunakan format Conventional Commits: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`.
    * Jalankan pengujian sebelum commit: `make test` atau `go test ./...`.
 
