@@ -14,7 +14,12 @@ RUN go mod download
 COPY . .
 
 # WAJIB: CGO aktif, JANGAN strip simbol
-RUN CGO_ENABLED=1 GOOS=linux go build -o conflect ./cmd/conflect \
+ARG TARGETOS=linux
+ARG TARGETARCH
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=1 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
+    go build -trimpath -o conflect ./cmd/conflect \
     && mkdir -p /app/tmp/repo
 
 
@@ -29,14 +34,15 @@ ARG BUILD_DATE
 WORKDIR /app
 
 # Copy binary dan direktori kerja dari builder dengan ownership nonroot (UID 65532)
-COPY --from=builder --chown=nonroot:nonroot /app/conflect /app/conflect
-COPY --from=builder --chown=nonroot:nonroot /app/tmp /app/tmp
+COPY --from=builder --chown=65532:65532 /app/conflect /app/conflect
+COPY --from=builder --chown=65532:65532 /app/tmp /app/tmp
 
 # Gunakan user non-root eksplisit
 USER 65532:65532
 
 # Environment variables default (bisa dioverride di docker run)
-ENV APP_PORT=8080
+ENV APP_PORT=8080 \
+    REPO_PATH=/app/tmp/repo
 EXPOSE 8080
 
 # Labels (OCI Image Specification metadata untuk Docker Hub)
@@ -51,4 +57,3 @@ LABEL org.opencontainers.image.title="Conflect" \
 
 # Jalankan aplikasi
 ENTRYPOINT ["/app/conflect"]
-CMD [""]
