@@ -26,37 +26,37 @@ func TestNormalizeRepoURL(t *testing.T) {
 			name:     "URL with https prefix",
 			rawURL:   "https://github.com/user/repo",
 			token:    "mytoken",
-			expected: "https://mytoken@github.com/user/repo.git",
+			expected: "https://x-access-token:mytoken@github.com/user/repo.git",
 		},
 		{
 			name:     "URL with http prefix",
 			rawURL:   "http://github.com/user/repo",
 			token:    "mytoken",
-			expected: "https://mytoken@github.com/user/repo.git",
+			expected: "https://x-access-token:mytoken@github.com/user/repo.git",
 		},
 		{
 			name:     "URL without protocol",
 			rawURL:   "github.com/user/repo",
 			token:    "mytoken",
-			expected: "https://mytoken@github.com/user/repo.git",
+			expected: "https://x-access-token:mytoken@github.com/user/repo.git",
 		},
 		{
 			name:     "URL already with .git suffix",
 			rawURL:   "https://github.com/user/repo.git",
 			token:    "mytoken",
-			expected: "https://mytoken@github.com/user/repo.git",
+			expected: "https://x-access-token:mytoken@github.com/user/repo.git",
 		},
 		{
 			name:     "URL with special characters in token",
 			rawURL:   "https://github.com/user/repo",
 			token:    "token@with+special/chars",
-			expected: "https://token%40with%2Bspecial%2Fchars@github.com/user/repo.git",
+			expected: "https://x-access-token:token%40with%2Bspecial%2Fchars@github.com/user/repo.git",
 		},
 		{
 			name:     "Empty token",
 			rawURL:   "https://github.com/user/repo",
 			token:    "",
-			expected: "https://@github.com/user/repo.git",
+			expected: "https://github.com/user/repo.git",
 		},
 	}
 

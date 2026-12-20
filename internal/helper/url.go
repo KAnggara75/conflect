@@ -29,5 +29,9 @@ func NormalizeRepoURL(rawURL string, token string) string {
 		clean = clean + ".git"
 	}
 
-	return fmt.Sprintf("https://%s@%s", url.QueryEscape(token), clean)
+	if token == "" {
+		return fmt.Sprintf("https://%s", clean)
+	}
+
+	return fmt.Sprintf("https://x-access-token:%s@%s", url.QueryEscape(token), clean)
 }

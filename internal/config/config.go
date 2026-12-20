@@ -57,12 +57,11 @@ func Load() *Config {
 }
 
 func buildRepoURL() string {
-	token := readValue("GIT_AUTH_TOKEN", "GIT_AUTH_TOKEN_FILE", "")
 	repoURL := readValue("REPO_URL", "REPO_URL_FILE", "")
 	if repoURL == "" {
 		return ""
 	}
-	return helper.NormalizeRepoURL(repoURL, token)
+	return helper.NormalizeRepoURL(repoURL, "")
 }
 
 func readValue(envKey, fileKey, defaultValue string) string {
