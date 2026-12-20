@@ -25,8 +25,27 @@ import (
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/config"
 	"github.com/go-git/go-git/v5/plumbing"
+	"github.com/go-git/go-git/v5/plumbing/transport/http"
 	"github.com/go-git/go-git/v5/storage/memory"
 )
+
+func gitAuth() *http.BasicAuth {
+	token := strings.TrimSpace(os.Getenv("GIT_AUTH_TOKEN"))
+	if token == "" {
+		if filePath := os.Getenv("GIT_AUTH_TOKEN_FILE"); filePath != "" {
+			if data, err := os.ReadFile(filePath); err == nil {
+				token = strings.TrimSpace(string(data))
+			}
+		}
+	}
+	if token == "" {
+		return nil
+	}
+	return &http.BasicAuth{
+		Username: "x-access-token",
+		Password: token,
+	}
+}
 
 type GitRepo struct {
 	Path string
@@ -70,7 +89,9 @@ func (g *GitRepo) listRemoteBranches() ([]string, error) {
 		URLs: []string{g.URL},
 	})
 
-	refs, err := remote.List(&git.ListOptions{})
+	refs, err := remote.List(&git.ListOptions{
+		Auth: gitAuth(),
+	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to list remote branches: %w", err)
 	}
@@ -101,6 +122,7 @@ func (g *GitRepo) EnsureBranch(branch string) (string, error) {
 			URL:          g.URL,
 			SingleBranch: true,
 			Depth:        1,
+			Auth:         gitAuth(),
 		}
 
 		if branch != "" {
@@ -137,6 +159,7 @@ func (g *GitRepo) Pull(branch string) error {
 		ReferenceName: plumbing.NewBranchReferenceName(branch),
 		SingleBranch:  true,
 		Force:         true,
+		Auth:          gitAuth(),
 	})
 
 	// Already up-to-date is not an error
