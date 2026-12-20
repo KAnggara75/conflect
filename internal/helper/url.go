@@ -17,11 +17,10 @@ package helper
 
 import (
 	"fmt"
-	"net/url"
 	"strings"
 )
 
-func NormalizeRepoURL(rawURL string, token string) string {
+func NormalizeRepoURL(rawURL string) string {
 	clean := strings.TrimPrefix(rawURL, "https://")
 	clean = strings.TrimPrefix(clean, "http://")
 
@@ -29,9 +28,5 @@ func NormalizeRepoURL(rawURL string, token string) string {
 		clean = clean + ".git"
 	}
 
-	if token == "" {
-		return fmt.Sprintf("https://%s", clean)
-	}
-
-	return fmt.Sprintf("https://x-access-token:%s@%s", url.QueryEscape(token), clean)
+	return fmt.Sprintf("https://%s", clean)
 }

@@ -61,7 +61,7 @@ func buildRepoURL() string {
 	if repoURL == "" {
 		return ""
 	}
-	return helper.NormalizeRepoURL(repoURL, "")
+	return helper.NormalizeRepoURL(repoURL)
 }
 
 func readValue(envKey, fileKey, defaultValue string) string {
