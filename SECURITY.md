@@ -2,20 +2,35 @@
 
 ## Supported Versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Only the latest release and the `main` branch receive security updates.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+| Version | Supported |
+| ------- | --------- |
+| `main` / latest release | :white_check_mark: |
+| Older releases | :x: |
 
 ## Reporting a Vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Please **do not** report security vulnerabilities through public GitHub issues.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Instead, report them privately using GitHub Security Advisories:
+https://github.com/KAnggara75/conflect/security/advisories/new
+
+When reporting, please include:
+- A clear description of the vulnerability and its potential impact.
+- Steps to reproduce or a minimal proof of concept.
+- The affected version, commit SHA, or Docker image tag.
+- Any suggested remediation, if known.
+
+## Response Timeline
+
+- **Initial acknowledgment**: within 3 business days.
+- **Status update / triage**: within 7 business days.
+- **Fix & disclosure**: coordinated privately once a patch is verified and released.
+
+## Security Considerations for Operators
+
+- Keep `conflect` up to date with the latest container image (`kanggara75/conflect`).
+- Pass Git credentials and webhook secrets via environment variables or secret managers — never commit them to configuration repositories.
+- Validate webhook signatures before exposing webhook endpoints to untrusted networks.
+- Run the container with the default non-root user (`65532:65532` in the distroless image).
